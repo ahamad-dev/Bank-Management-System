@@ -1,34 +1,101 @@
-import java.util.Scanner;
+import java.util.*;
 
 public class BankApplication {
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        System.out.println("Enter the number of accounts to create");
+        System.out.println("Enter the number of accounts to create:");
+
         int numberofAccounts = sc.nextInt();
         sc.nextLine();
+        if (numberofAccounts <= 0) {
+            System.out.println("Number of accounts must be positive.");
+            sc.close();
+            return;
+        }
+
         Bank[] bankAccounts = new Bank[numberofAccounts];
+
         for (int i = 0; i < numberofAccounts; i++) {
-            System.out.println("Enter the BankName: ");
+
+            System.out.println("Enter the BankName:");
             String bankName = sc.nextLine();
-            System.out.println("Enter the UserId: ");
+
+            System.out.println("Enter the UserId:");
             int userId = sc.nextInt();
             sc.nextLine();
-            System.out.println("Enter the UserName: ");
-            String userName = sc.nextLine();
-            System.out.println("Enter the accountNumber : ");
-            long accountNumber = sc.nextLong();
-            sc.nextLine();
-            System.out.println("Enter the account type: ");
-            String accountType = sc.nextLine();
-            System.out.println("Enter the Opening Balanc: ");
-            double balance = sc.nextDouble();
-            bankAccounts[i] = new Bank(bankName, userId, userName, accountNumber, accountType,
-                    balance);
 
+            System.out.println("Enter the UserName:");
+            String userName = sc.nextLine();
+
+            long accountNumber;
+            boolean exists;
+
+            do {
+                exists = false;
+
+                System.out.println("Enter the account number:");
+                accountNumber = sc.nextLong();
+                sc.nextLine();
+                if (accountNumber <= 0) {
+                    exists = true;
+                    System.out.println("Account number must be positive.");
+                    continue;
+                }
+
+                for (int j = 0; j < i; j++) {
+
+                    if (bankAccounts[j].matchesAccountNumber(accountNumber)) {
+                        exists = true;
+                        System.out.println("Account already exists! Enter another account number.");
+                        break;
+                    }
+
+                }
+
+            } while (exists);
+
+            System.out.println("Enter the account type:");
+            String accountType = sc.nextLine();
+
+           double balance;
+
+do {
+    System.out.println("Enter the Opening Balance:");
+    balance = sc.nextDouble();
+    sc.nextLine();
+
+    if (!Double.isFinite(balance) || balance < 0) {
+        System.out.println("Invalid balance! Enter again.");
+    }
+
+} while (!Double.isFinite(balance) || balance < 0);
+
+            bankAccounts[i] = new Bank(
+                    bankName, userId, userName,
+                    accountNumber, accountType, balance);
         }
-        double amount;
+
+        System.out.println("Enter Account Number to continue:");
+        long searchAccount = sc.nextLong();
+
         Bank b = null;
+
+        for (int i = 0; i < bankAccounts.length; i++) {
+
+            if (bankAccounts[i].matchesAccountNumber(searchAccount)) {
+                b = bankAccounts[i];
+                break;
+            }
+        }
+
+        if (b == null) {
+            System.out.println("Account not found!");
+            sc.close();
+            return;
+        }
+
+        double amount;
         int choice;
         do {
             System.out.println("1. Display complete Details" + "\n2. Deposit Amount" + "\n3. Withdraw Amount"
@@ -38,9 +105,7 @@ public class BankApplication {
             choice = sc.nextInt();
             switch (choice) {
                 case 1:
-                    b.displayBankDetails();
-                    b.displayUserDetails();
-                    b.displayAccountDetails();
+                    b.displayCompleteDetails();
 
                     break;
                 case 2:
