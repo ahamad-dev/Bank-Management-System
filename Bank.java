@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 
 class Bank {
     private String bankName;
@@ -6,29 +8,30 @@ class Bank {
     private long accountNumber;
     private String accountType;
     private double balance;
+    private ArrayList<Transaction> transactions = new ArrayList<>();
 
     Bank(String bankName, int userId, String userName, long accountNumber, String accountType,
             double balance) {
 
-        if (!Double.isFinite(balance)|| balance < 0) {
+        if (!Double.isFinite(balance) || balance < 0) {
             throw new IllegalArgumentException(
                     "Invalid balance");
         }
         if (bankName == null || bankName.isBlank()) {
-    throw new IllegalArgumentException("Invalid bank name");
-}
+            throw new IllegalArgumentException("Invalid bank name");
+        }
 
         if (accountNumber <= 0) {
             throw new IllegalArgumentException(
                     "Invalid account number");
         }
-        if(userName==null||userName.isBlank()){
+        if (userName == null || userName.isBlank()) {
             throw new IllegalArgumentException("Invalid username");
         }
-        if(userId<=0){
+        if (userId <= 0) {
             throw new IllegalArgumentException("Invalid user ID");
         }
-        if(accountType==null||accountType.isBlank()){
+        if (accountType == null || accountType.isBlank()) {
             throw new IllegalArgumentException("Invalid account type");
         }
 
@@ -69,24 +72,24 @@ class Bank {
     // Setters
 
     public void setBankName(String bankName) {
-       if(bankName==null||bankName.isBlank()){
-        throw new IllegalArgumentException("Invalid BankName");
-       }
+        if (bankName == null || bankName.isBlank()) {
+            throw new IllegalArgumentException("Invalid BankName");
+        }
         this.bankName = bankName;
     }
 
     public void setUserName(String userName) {
-       if(userName==null||userName.isBlank()){
-        throw new IllegalArgumentException("Invalid username");
-       }
+        if (userName == null || userName.isBlank()) {
+            throw new IllegalArgumentException("Invalid username");
+        }
         this.userName = userName;
     }
 
     public void setAccountType(String accountType) {
-       if(accountType==null||accountType.isBlank()){
-        throw new IllegalArgumentException("Invalid AccountType");
-       }
-       
+        if (accountType == null || accountType.isBlank()) {
+            throw new IllegalArgumentException("Invalid AccountType");
+        }
+
         this.accountType = accountType;
     }
 
@@ -113,9 +116,9 @@ class Bank {
     }
 
     boolean hasMinimumBalance(double minimumBalance) {
-         if (!Double.isFinite(minimumBalance) || minimumBalance < 0) {
-        throw new IllegalArgumentException("Invalid minimum balance");
-    }
+        if (!Double.isFinite(minimumBalance) || minimumBalance < 0) {
+            throw new IllegalArgumentException("Invalid minimum balance");
+        }
         return balance >= minimumBalance;
     }
 
@@ -123,7 +126,9 @@ class Bank {
 
         if (amount > 0 && Double.isFinite(amount)) {
             balance += amount;
+            transactions.add(new Transaction("DEPOSIT", amount));
             return true;
+
         }
 
         return false;
@@ -133,6 +138,7 @@ class Bank {
 
         if (amount > 0 && Double.isFinite(amount) && amount <= balance) {
             balance -= amount;
+            transactions.add(new Transaction("WITHDRAWAL", amount));
             return true;
         }
 
@@ -151,6 +157,23 @@ class Bank {
 
     boolean matchesAccountNumber(long searchAccountNumber) {
         return this.accountNumber == searchAccountNumber;
+    }
+
+    void displayTransactionHistory() {
+
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions available.");
+            return;
+        }
+
+        System.out.println("Transaction History:");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy hh:mm:ss a");
+        for (Transaction transaction : transactions) {
+            System.out.println("Type: " + transaction.getTransactionType());
+            System.out.println("Amount: " + transaction.getAmount());
+            System.out.println("Date & Time: " + transaction.getDateTime().format(formatter));
+            System.out.println("----------------------------");
+        }
     }
 
 }
