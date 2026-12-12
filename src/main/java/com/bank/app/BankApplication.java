@@ -1,152 +1,40 @@
+package com.bank.app;
+
+import com.bank.service.BankService;
+import com.bank.model.Bank;
+import com.bank.model.Transaction;
+import com.bank.dao.BankDAO;
+
 import java.util.*;
 
 public class BankApplication {
+    private static BankService bankService = new BankService();
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        System.out.println("Enter the number of accounts to create:");
-
-        int numberofAccounts;
-        while (true) {
-            try {
-                numberofAccounts = sc.nextInt();
-                sc.nextLine();
-                if (numberofAccounts <= 0) {
-                    System.out.println("Number of accounts must be positive.");
-                    continue;
-                }
-                break;
-            } catch (InputMismatchException e) {
-                System.out.println("Please enter a valid integer");
-                sc.nextLine();
-            }
-        }
-        ArrayList<Bank> bankAccounts = new ArrayList<>();
-        for (int i = 0; i < numberofAccounts; i++) {
-
-            System.out.println("Enter the BankName:");
-            String bankName = sc.nextLine();
-
-            System.out.println("Enter the UserId:");
-            int userId;
-            while (true) {
-                try {
-                    userId = sc.nextInt();
-                    sc.nextLine();
-                    if (userId <= 0) {
-                        System.out.println("User ID must be positive. Try again.");
-                        continue;
-                    }
-                    break;
-                } catch (InputMismatchException e) {
-                    System.out.println("Please enter a valid User ID.");
-                    sc.nextLine();
-                }
-            }
-
-            System.out.println("Enter the UserName:");
-            String userName = sc.nextLine();
-
-            long accountNumber = 0;
-            boolean exists;
-
-            do {
-                exists = false;
-
-                System.out.println("Enter the account number:");
-                try {
-                    accountNumber = sc.nextLong();
-                    sc.nextLine();
-                } catch (InputMismatchException e) {
-                    System.out.println("Please enter a valid account number.");
-                    sc.nextLine();
-                    exists = true;
-                    continue;
-                }
-                if (accountNumber <= 0) {
-                    exists = true;
-                    System.out.println("Account number must be positive.");
-                    continue;
-                }
-
-                for (int j = 0; j < i; j++) {
-
-                    if (bankAccounts.get(j).matchesAccountNumber(accountNumber)) {
-                        exists = true;
-                        System.out.println("Account already exists! Enter another account number.");
-                        break;
-                    }
-
-                }
-
-            } while (exists);
-
-            System.out.println("Enter the account type:");
-            String accountType = sc.nextLine();
-
-            double balance;
-
-            while (true) {
-                try {
-                    System.out.println("Enter the Opening Balance:");
-
-                    balance = sc.nextDouble();
-                    sc.nextLine();
-
-                    if (!Double.isFinite(balance) || balance < 0) {
-                        System.out.println("Invalid balance! Enter a finite, non-negative amount.");
-                        continue;
-                    }
-
-                    break;
-
-                } catch (InputMismatchException e) {
-                    System.out.println("Please enter a valid balance.");
-                    sc.nextLine();
-                }
-            }
-
-            try {
-                Bank newAccount = new Bank(
-                        bankName, userId, userName,
-                        accountNumber, accountType, balance);
-
-                bankAccounts.add(newAccount);
-            } catch (IllegalArgumentException e) {
-                System.out.println("Account creation failed: " + e.getMessage());
-                i--;
-            }
-
-        }
+        BankDAO dao = new BankDAO();
 
         System.out.println("Enter Account Number to continue:");
         long searchAccount;
 
-while (true) {
-    try {
-        searchAccount = sc.nextLong();
-        sc.nextLine();
+        while (true) {
+            try {
+                searchAccount = sc.nextLong();
+                sc.nextLine();
 
-        if (searchAccount <= 0) {
-            System.out.println("Account number must be positive. Try again.");
-            continue;
-        }
+                if (searchAccount <= 0) {
+                    System.out.println("Account number must be positive. Try again.");
+                    continue;
+                }
 
-        break;
-
-    } catch (InputMismatchException e) {
-        System.out.println("Please enter a valid account number.");
-        sc.nextLine();
-    }
-}
-        Bank b=null;
-        for (int i = 0; i < bankAccounts.size(); i++) {
-
-            if (bankAccounts.get(i).matchesAccountNumber(searchAccount)) {
-                b = bankAccounts.get(i);
                 break;
+
+            } catch (InputMismatchException e) {
+                System.out.println("Please enter a valid account number.");
+                sc.nextLine();
             }
         }
+        Bank b = dao.getAccountByNumber(searchAccount);
 
         if (b == null) {
             System.out.println("Account not found!");
@@ -176,16 +64,26 @@ while (true) {
 
                     break;
                 case 2:
+
                     System.out.println("Enter the deposit amount");
+
                     try {
-                        double depamount = sc.nextDouble();
+                        amount = sc.nextDouble();
                         sc.nextLine();
-                        boolean check = b.deposit(depamount);
-                        if (check) {
-                            System.out.println("Deposit successfull" + "\nThe updated amount: " + b.checkBalance());
+
+                        boolean success = bankService.deposit(
+                                b.getAccountNumber(), amount);
+
+                        if (success) {
+                            b = dao.getAccountByNumber(b.getAccountNumber());
+
+                            System.out.println("Deposit successful!");
+                            System.out.println("Updated balance: " + b.getBalance());
+
                         } else {
-                            System.out.println("deposit faild");
+                            System.out.println("Deposit failed!");
                         }
+
                     } catch (InputMismatchException e) {
                         System.out.println("Please enter a valid amount.");
                         sc.nextLine();
@@ -193,20 +91,28 @@ while (true) {
 
                     break;
                 case 3:
-                    System.out.println("Enter the withdrawl amount: ");
+
+                    System.out.print("Enter withdrawal amount: ");
+
                     try {
                         amount = sc.nextDouble();
                         sc.nextLine();
-                        boolean withdrawamount = b.withdraw(amount);
 
-                        if (withdrawamount) {
-                            System.out.println("Withdraw successfull" + "The Remaining Balance: " + b.checkBalance());
+                        boolean success = bankService.withdraw(
+                                b.getAccountNumber(), amount);
+
+                        if (success) {
+                            System.out.println("Withdrawal successful!");
+
+                            b = dao.getAccountByNumber(b.getAccountNumber());
+
+                            System.out.println("Updated balance: " + b.getBalance());
                         } else {
-                            System.out.println("withdraw faid");
+                            System.out.println("Withdrawal failed!");
                         }
 
                     } catch (InputMismatchException e) {
-                        System.out.println("please enter a valid amount");
+                        System.out.println("Please enter a valid amount.");
                         sc.nextLine();
                     }
 
@@ -292,16 +198,14 @@ while (true) {
                             continue;
                         }
 
-                        for (Bank account : bankAccounts) {
-                            if (account.matchesAccountNumber(newAccountNumber)) {
-                                exists = true;
-                                System.out.println("Account already exists! Enter another account number.");
-                                break;
-                            }
+                        Bank existingAccount = dao.getAccountByNumber(newAccountNumber);
+
+                        if (existingAccount != null) {
+                            exists = true;
+                            System.out.println("Account already exists! Enter another account number.");
                         }
 
                     } while (exists);
-
 
                     System.out.println("Enter Account Type:");
                     String newAccountType = sc.nextLine();
@@ -336,59 +240,76 @@ while (true) {
                                 newAccountType,
                                 newBalance);
 
-                        bankAccounts.add(newAccount);
+                        boolean created = dao.createAccount(newAccount);
 
-                        System.out.println("Account created successfully!");
+                        if (created) {
+                            System.out.println("Account created successfully in MySQL!");
+                        } else {
+                            System.out.println("Account creation failed!");
+                        }
+
                     } catch (IllegalArgumentException e) {
                         System.out.println("Account creation failed: " + e.getMessage());
                     }
                     break;
                 }
-               
-case 8: {
-    System.out.println("Enter Account Number to switch:");
 
-    long switchAccountNumber;
+                case 8: {
+                    System.out.println("Enter Account Number to switch:");
 
-    while (true) {
-        try {
-            switchAccountNumber = sc.nextLong();
-            sc.nextLine();
+                    long switchAccountNumber;
 
-            if (switchAccountNumber <= 0) {
-                System.out.println("Account number must be positive. Try again.");
-                continue;
-            }
+                    while (true) {
+                        try {
+                            switchAccountNumber = sc.nextLong();
+                            sc.nextLine();
 
-            break;
+                            if (switchAccountNumber <= 0) {
+                                System.out.println("Account number must be positive. Try again.");
+                                continue;
+                            }
 
-        } catch (InputMismatchException e) {
-            System.out.println("Please enter a valid account number.");
-            sc.nextLine();
-        }
-    }
+                            break;
 
-    boolean found = false;
+                        } catch (InputMismatchException e) {
+                            System.out.println("Please enter a valid account number.");
+                            sc.nextLine();
+                        }
+                    }
 
-    for (Bank account : bankAccounts) {
-        if (account.matchesAccountNumber(switchAccountNumber)) {
-            b = account;
-            found = true;
-            System.out.println("Account switched successfully!");
-            break;
-        }
-    }
+                    Bank switchedAccount = dao.getAccountByNumber(switchAccountNumber);
 
-    if (!found) {
-        System.out.println("Account not found!");
-    }
+                    if (switchedAccount != null) {
+                        b = switchedAccount;
+                        System.out.println("Account switched successfully!");
+                    } else {
+                        System.out.println("Account not found!");
+                    }
 
-    break;
-}
+                    break;
+                }
 
                 case 9:
+                    List<Transaction> transactions = dao.getTransactionHistory(b.getAccountNumber());
 
-                    b.displayTransactionHistory();
+                    if (transactions.isEmpty()) {
+                        System.out.println("No transactions found.");
+                    } else {
+                        System.out.println("----- Transaction History -----");
+
+                        for (Transaction transaction : transactions) {
+                            System.out.println("Type: " +
+                                    transaction.getTransactionType());
+
+                            System.out.println("Amount: " +
+                                    transaction.getAmount());
+
+                            System.out.println("Date: " +
+                                    transaction.getDateTime());
+
+                            System.out.println("----------------------------");
+                        }
+                    }
                     break;
 
                 case 0:

@@ -1,7 +1,8 @@
+package com.bank.model;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
 
-class Bank {
+public class Bank {
     private String bankName;
     private int userId;
     private String userName;
@@ -10,7 +11,7 @@ class Bank {
     private double balance;
     private ArrayList<Transaction> transactions = new ArrayList<>();
 
-    Bank(String bankName, int userId, String userName, long accountNumber, String accountType,
+    public Bank(String bankName, int userId, String userName, long accountNumber, String accountType,
             double balance) {
 
         if (!Double.isFinite(balance) || balance < 0) {
@@ -93,36 +94,36 @@ class Bank {
         this.accountType = accountType;
     }
 
-    void displayBankDetails() {
+    public void displayBankDetails() {
         System.out.println("Bank Name: " + bankName);
     }
 
-    void displayUserDetails() {
+    public void displayUserDetails() {
         System.out.println("User Id: " + userId);
         System.out.println("user Name: " + userName);
     }
 
-    void displayAccountDetails() {
+    public void displayAccountDetails() {
         System.out.println("Account Number: " + accountNumber);
         System.out.println("Account Type: " + accountType);
         System.out.println("Current Balance: " + balance);
 
     }
 
-    String createAccountSummary() {
+   public  String createAccountSummary() {
         String summary = "Bank Name: " + bankName + "\n User Name: " + userName + "\n Account Number: " + accountNumber
                 + "\n Account Type: " + accountType + "\n Balance: " + balance;
         return summary;
     }
 
-    boolean hasMinimumBalance(double minimumBalance) {
+   public  boolean hasMinimumBalance(double minimumBalance) {
         if (!Double.isFinite(minimumBalance) || minimumBalance < 0) {
             throw new IllegalArgumentException("Invalid minimum balance");
         }
         return balance >= minimumBalance;
     }
 
-    boolean deposit(double amount) {
+    public boolean deposit(double amount) {
 
         if (amount > 0 && Double.isFinite(amount)) {
             balance += amount;
@@ -134,7 +135,7 @@ class Bank {
         return false;
     }
 
-    boolean withdraw(double amount) {
+   public boolean withdraw(double amount) {
 
         if (amount > 0 && Double.isFinite(amount) && amount <= balance) {
             balance -= amount;
@@ -145,21 +146,21 @@ class Bank {
         return false;
     }
 
-    double checkBalance() {
+   public  double checkBalance() {
         return balance;
     }
 
-    void displayCompleteDetails() {
+    public void displayCompleteDetails() {
         displayBankDetails();
         displayUserDetails();
         displayAccountDetails();
     }
 
-    boolean matchesAccountNumber(long searchAccountNumber) {
+    public boolean matchesAccountNumber(long searchAccountNumber) {
         return this.accountNumber == searchAccountNumber;
     }
 
-    void displayTransactionHistory() {
+   public void displayTransactionHistory() {
 
         if (transactions.isEmpty()) {
             System.out.println("No transactions available.");
